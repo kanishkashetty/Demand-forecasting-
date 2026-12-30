@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# The Kaggle rules do not allow sharing the M5 data, so it never goes to GitHub.
+data/
+*.duckdb
+*.db
+mlruns/
+mlartifacts/
+orders.csv
