@@ -5,6 +5,7 @@ Then open http://127.0.0.1:8000/forecast/FOODS_3_090
 """
 
 import os
+
 import mlflow
 from flask import Flask, jsonify
 from waitress import serve
