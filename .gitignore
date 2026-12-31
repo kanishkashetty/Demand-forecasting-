@@ -9,3 +9,5 @@ data/
 mlruns/
 mlartifacts/
 orders.csv
+.terraform/
+*.tfstate*
