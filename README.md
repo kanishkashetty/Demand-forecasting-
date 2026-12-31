@@ -35,6 +35,30 @@ With 80% of the full budget, the model misses 6% less in sales. With 60%, it mis
 
 ![Sales per week, per weekday and per department](explore.png)
 
+## From model to working system
+
+| Part | What it does |
+|---|---|
+| MLflow | Records every training run and marks the model in use as `champion` |
+| `pipeline.py` (Prefect) | Runs every step in order, once or every Monday at 06:00 |
+| Quality gate | Replaces the champion only if the new model has a clearly lower error |
+| `api.py` (Flask, Docker) | Returns the 28-day forecast for one product |
+| `monitor.py` | Warns if the error grows by 25% or the bias passes 10% |
+| GitHub Actions | Checks the style and runs the tests after every push |
+| `infra/main.tf` (Terraform) | Describes private AWS storage and an image repository |
+
+The Docker image uses made-up data, because the real data cannot be shared:
+
+```
+docker build -t m5-api .
+docker run --rm -p 8000:8000 m5-api
+```
+
+Then open `http://localhost:8000/forecast/FOODS_1_001`.
+
+I created the AWS resources with `terraform apply` and removed them with
+`terraform destroy` to avoid cost. The API is not hosted on AWS.
+
 ## Data
 
 Walmart sales from the [M5 Forecasting - Accuracy](https://www.kaggle.com/competitions/m5-forecasting-accuracy)
@@ -53,6 +77,9 @@ python features.py
 python train.py --final --learning-rate 0.03 --rounds 400
 python reorder.py --compare
 python reorder.py
+python pipeline.py
+python monitor.py
+python api.py
 ```
 
 The tests use made-up data, so they need no download: `pytest`
