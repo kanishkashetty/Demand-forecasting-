@@ -25,9 +25,9 @@ def create_app(forecasts):
     app = Flask(__name__)
     products = dict(list(forecasts.groupby("item_id")))
 
-    @app.get("/health")
-    def health():
-        return jsonify(status="ok", products=len(products))
+    @app.get("/")
+    def home():
+        return jsonify(try_these=["/health", "/forecast/FOODS_1_001"])
 
     @app.get("/forecast/<item_id>")
     def item_forecast(item_id):
