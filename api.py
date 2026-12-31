@@ -4,6 +4,7 @@ python api.py
 Then open http://127.0.0.1:8000/forecast/FOODS_3_090
 """
 
+import os
 import mlflow
 from flask import Flask, jsonify
 from waitress import serve
@@ -43,6 +44,7 @@ def create_app(forecasts):
 
 
 if __name__ == "__main__":
+    host = os.getenv("HOST", "127.0.0.1")
     web_app = create_app(champion_forecasts())
-    print("ready on http://127.0.0.1:8000")
-    serve(web_app, host="127.0.0.1", port=8000)
+    print(f"ready on http://{host}:8000")
+    serve(web_app, host=host, port=8000)
