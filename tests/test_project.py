@@ -10,6 +10,8 @@ from features import FEATURES, build_features, read_features
 from load import load
 from make_sample import make_sample
 from metrics import score
+from monitor import find_alarms
+from pipeline import is_better
 from reorder import optimise
 
 
@@ -72,3 +74,15 @@ def test_check_data_spots_the_wrong_walmart_file(tmp_path):
     (tmp_path / "Walmart.csv").write_text("Store,Date,Weekly_Sales,Holiday_Flag\n")
     problems = " ".join(check(tmp_path))
     assert "calendar.csv is not in" in problems and "not M5" in problems
+
+
+def test_monitor_warns_only_when_the_forecast_gets_worse():
+    usual = {"wape_28d": 0.28, "bias": -0.03}
+    assert find_alarms(usual, {"wape_28d": 0.29, "bias": -0.07}) == []
+    assert len(find_alarms(usual, {"wape_28d": 0.43, "bias": -0.38})) == 2
+
+
+def test_only_a_better_model_becomes_champion():
+    assert is_better(candidate=0.25, baseline=0.35, champion=0.28)
+    assert not is_better(candidate=0.28, baseline=0.35, champion=0.28)
+    assert not is_better(candidate=0.40, baseline=0.35, champion=None)
