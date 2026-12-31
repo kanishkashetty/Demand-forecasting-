@@ -1,12 +1,18 @@
-"""Step 11: best model.
-
-python pipeline.py
 """
+Step 11: run every step in order, and only promote a better model.
+
+python pipeline.py            run once
+python pipeline.py --serve    run every Monday at 06:00, until you stop it
+
+"""
+
+import argparse
 
 import mlflow
 from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
 from prefect import flow, task
+from prefect.schedules import Cron
 
 from baseline import baseline_forecast
 from check_data import check
@@ -110,4 +116,10 @@ def demand_pipeline():
 
 
 if __name__ == "__main__":
-    demand_pipeline()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--serve", action="store_true")
+    if parser.parse_args().serve:
+        every_monday = Cron("0 6 * * 1", timezone="Asia/Kolkata")
+        demand_pipeline.serve(name="weekly", schedule=every_monday)
+    else:
+        demand_pipeline()
